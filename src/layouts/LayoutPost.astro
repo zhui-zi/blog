@@ -1,0 +1,113 @@
+---
+import type { Post } from '~/types'
+import PostCategory from '~/components/PostCategory.astro'
+import VeninEmblem from '~/components/VeninEmblem.astro'
+import { countPostWords, formatChineseDate, getPostTransitionName } from '~/utils'
+
+interface Props {
+  post: Post
+}
+
+const { post } = Astro.props
+const categories = post.data.categories ?? []
+const primaryCategory = categories[0]
+const wordCount = countPostWords(post)
+const pubDateText = formatChineseDate(post.data.pubDate)
+const titleTransitionName = getPostTransitionName(post)
+---
+
+<article class="venin-article">
+  <header class="article-header">
+    <a href="/" class="article-emblem-link noline" aria-label="返回首页">
+      <VeninEmblem size="article" />
+    </a>
+
+    <h1
+      class="article-title xerox"
+      style={`view-transition-name: ${titleTransitionName}; view-transition-class: post-heading;`}
+    >
+      {post.data.title}
+    </h1>
+
+    {post.data.description && <p class="article-subtitle">{post.data.description}</p>}
+
+    <div class="article-meta font-mono-venin">
+      <time datetime={post.data.pubDate.toISOString()}>{pubDateText}</time>
+      {
+        primaryCategory && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span class="article-series">《{primaryCategory}》</span>
+          </>
+        )
+      }
+      {
+        categories.length > 0 && (
+          <span class="article-tags">
+            {categories.map((cat) => (
+              <PostCategory category={cat} />
+            ))}
+          </span>
+        )
+      }
+      <span aria-hidden="true">·</span>
+      <span>约 {wordCount.toLocaleString()} 字</span>
+    </div>
+  </header>
+
+  <slot />
+</article>
+
+<style>
+  .article-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .article-emblem-link {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+
+  .article-title {
+    margin: 0;
+    font-family: var(--serif-font-family);
+    font-size: 1.875rem;
+    font-weight: 900;
+    line-height: 1.3;
+    color: var(--text-color);
+  }
+
+  .article-subtitle {
+    margin: 0;
+    font-size: 1.1rem;
+    font-style: italic;
+    line-height: 1.6;
+    color: var(--secondary-text-color);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.55rem;
+    margin-top: 0.35rem;
+    font-size: 0.86rem;
+    color: var(--secondary-text-color);
+  }
+
+  .article-series {
+    font-family: var(--serif-font-family);
+    color: var(--secondary-text-color);
+  }
+
+  .article-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-family: var(--serif-font-family);
+  }
+</style>

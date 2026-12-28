@@ -1,0 +1,293 @@
+---
+import { themeConfig } from '~/.config'
+import VeninEmblem from './VeninEmblem.astro'
+
+interface Props {
+  pageTitle?: string
+}
+
+const { pageTitle } = Astro.props
+const { title } = themeConfig.site
+const displayTitle = pageTitle ?? title
+const pathname = Astro.url.pathname
+
+const navItems = [
+  {
+    label: '归档',
+    href: '/archive/',
+    match: (p: string) => p === '/archive' || p.startsWith('/archive/') || p === '/posts' || p === '/posts/',
+  },
+]
+---
+
+<header class="site-header venin-measure">
+  <div class="site-header-brand">
+    <a href="/" class="brand-emblem-link noline" aria-label={`${title} — 返回首页`}>
+      <VeninEmblem size="header" />
+    </a>
+    <a href="/" class="brand-title-link noline">
+      <h1 class="site-title xerox">{displayTitle}</h1>
+    </a>
+  </div>
+
+  <div class="site-header-right">
+    <nav id="header-navigation" aria-label="主导航">
+      <div class="nav-links">
+        {
+          navItems.map((item) => {
+            const active = item.match(pathname)
+            return (
+              <a
+                href={item.href}
+                class:list={['nav-link', { 'is-active': active }]}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            )
+          })
+        }
+      </div>
+
+      <span class="nav-divider" aria-hidden="true"></span>
+
+      <div class="nav-utils">
+        <button type="button" class="nav-icon-btn" data-theme-toggle title="切换明暗主题">
+          <span class="theme-branch theme-branch--to-dark">
+            <svg
+              class="nav-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"
+              ></path>
+            </svg>
+            <span class="visually-hidden">切换至深色主题</span>
+          </span>
+          <span class="theme-branch theme-branch--to-light">
+            <svg
+              class="nav-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                stroke-linecap="round"
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+              ></path>
+            </svg>
+            <span class="visually-hidden">切换至浅色主题</span>
+          </span>
+        </button>
+
+        <a href="/atom.xml" class="nav-icon-btn nav-rss-btn noline" title="Atom RSS Feed" aria-label="RSS 订阅">
+          <span class="i-mdi-rss nav-icon" aria-hidden="true"></span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .site-header-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.05rem;
+  }
+
+  .brand-emblem-link,
+  .brand-title-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-color);
+  }
+
+  .site-title {
+    margin: 0;
+    font-family: var(--serif-font-family);
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    line-height: 1.25;
+    color: var(--text-color);
+    view-transition-name: site-title;
+  }
+
+  .site-header-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Quiet paper-native Venin editorial bar (no heavy floating pill) */
+  #header-navigation {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    view-transition-name: site-nav;
+  }
+
+  .nav-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+    border: 1px solid transparent;
+    font-family: var(--serif-font-family);
+    font-size: 0.96rem;
+    line-height: 1.45;
+    white-space: nowrap;
+    color: var(--secondary-text-color);
+    text-decoration: none;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .nav-link:hover {
+    color: var(--text-color);
+    background-color: var(--block-background-color);
+    text-decoration: none;
+  }
+
+  .nav-link.is-active {
+    color: var(--text-color);
+    font-weight: 700;
+    background-color: var(--block-background-color);
+    border-color: var(--border-color);
+  }
+
+  .nav-divider {
+    width: 0;
+    height: 0.9rem;
+    border-left: 1px dashed var(--border-color);
+    flex-shrink: 0;
+  }
+
+  .nav-utils {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    padding: 0;
+    border-radius: 0.25rem;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--secondary-text-color);
+    text-decoration: none;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .nav-icon-btn:hover {
+    color: var(--text-color);
+    background-color: var(--block-background-color);
+    border-color: var(--border-color);
+    opacity: 1;
+  }
+
+  .nav-icon {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+    flex-shrink: 0;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-icon-btn:hover .nav-icon {
+    transform: rotate(-16deg) scale(1.08);
+  }
+
+  .nav-rss-btn:hover .nav-icon {
+    transform: scale(1.1);
+  }
+
+  .theme-branch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .theme-branch--to-light {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .theme-branch--to-dark {
+      display: none;
+    }
+
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .theme-branch--to-light {
+      display: inline-flex;
+    }
+  }
+
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .theme-branch--to-dark,
+  :global(html.dark) .theme-branch--to-dark {
+    display: none;
+  }
+
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .theme-branch--to-light,
+  :global(html.dark) .theme-branch--to-light {
+    display: inline-flex;
+  }
+
+  :global(:root:has(> head > meta[name='color-scheme'][content='light'])) .theme-branch--to-dark {
+    display: inline-flex;
+  }
+
+  :global(:root:has(> head > meta[name='color-scheme'][content='light'])) .theme-branch--to-light {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .site-header {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2.75rem;
+    }
+
+    .site-header-brand {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .site-header-right {
+      padding-bottom: 0.2rem;
+    }
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+interface Heading {
+  depth: number
+  slug: string
+  text: string
+}
+
+interface Props {
+  headings: Heading[]
+}
+
+const { headings } = Astro.props
+
+interface TocNode {
+  slug: string
+  text: string
+  children: { slug: string; text: string }[]
+}
+
+const filtered = headings.filter((h) => h.depth === 2 || h.depth === 3)
+const tree: TocNode[] = []
+
+for (const h of filtered) {
+  if (h.depth === 2 || tree.length === 0) {
+    tree.push({ slug: h.slug, text: h.text, children: [] })
+  } else {
+    tree[tree.length - 1].children.push({ slug: h.slug, text: h.text })
+  }
+}
+---
+
+{
+  tree.length > 0 && (
+    <aside id="toc-container" aria-label="文章目录">
+      <nav id="toc" data-venin-toc>
+        <ul>
+          {tree.map((node) => (
+            <li data-toc-item={node.slug}>
+              <a href={`#${node.slug}`} title={node.text}>
+                {node.text}
+              </a>
+              {node.children.length > 0 && (
+                <ul>
+                  {node.children.map((child) => (
+                    <li data-toc-item={child.slug}>
+                      <a href={`#${child.slug}`} title={child.text}>
+                        {child.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  )
+}

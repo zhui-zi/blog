@@ -1,0 +1,23 @@
+---
+import { themeConfig } from '~/.config'
+import { getPathFromCategory } from '~/utils'
+
+interface Props {
+  category: string
+}
+
+const { category } = Astro.props
+
+function getCategoryUrl(cat: string) {
+  return `/categories/${getPathFromCategory(cat, themeConfig.site.categoryMap)}`
+}
+---
+
+<a class="tag venin-tag" href={getCategoryUrl(category)}>#{category}</a>
+
+<style>
+  .venin-tag {
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+</style>

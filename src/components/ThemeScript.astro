@@ -1,0 +1,23 @@
+---
+
+---
+
+<meta name="color-scheme" content="light dark" />
+<script is:inline>
+  /* eslint-disable style/brace-style */
+  ;(function () {
+    const meta = document.querySelector('meta[name="color-scheme"]')
+    let stored = null
+    try {
+      stored = localStorage.getItem('color-scheme')
+    } catch {}
+    const content = stored === 'light' || stored === 'dark' ? stored : 'light dark'
+    if (meta) {
+      meta.setAttribute('content', content)
+    }
+    document.documentElement.style.colorScheme = content
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+    const isDark = content === 'dark' || (content === 'light dark' && prefersDark)
+    document.documentElement.classList.toggle('dark', isDark)
+  })()
+</script>

@@ -1,0 +1,421 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
+import { render } from 'astro:content'
+import Comments from '~/components/Comments.astro'
+import QuizEQ from '~/components/QuizEQ.astro'
+import QuizSM from '~/components/QuizSM.astro'
+import SiteSeo from '~/components/SiteSeo.astro'
+import TableOfContents from '~/components/TableOfContents.astro'
+import LayoutDefault from '~/layouts/LayoutDefault.astro'
+import LayoutPost from '~/layouts/LayoutPost.astro'
+import { formatEnglishDate, getPostId, getPostPath, getPosts } from '~/utils'
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts()
+  return posts.map((post, idx) => {
+    const prev = posts[idx - 1]
+    const next = posts[idx + 1]
+    return {
+      params: { id: getPostId(post) },
+      props: { entry: post, next, prev },
+    }
+  })
+}) satisfies GetStaticPaths
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { entry, prev, next } = Astro.props
+const { Content, headings } = await render(entry)
+const { translate: t } = Astro.locals
+const postId = getPostId(entry)
+const draftedDate = formatEnglishDate(entry.data.pubDate)
+const updatedDate = entry.data.modDate ? formatEnglishDate(entry.data.modDate) : null
+---
+
+<LayoutDefault hideHeader={true} hideFooter={true}>
+  <SiteSeo slot="seo" title={entry.data.title} desc={entry.data.description} banner={entry.data.banner} />
+
+  <div class="article-stage">
+    <TableOfContents headings={headings} />
+
+    <LayoutPost post={entry}>
+      {entry.data.quizPage === 'eq' && <QuizEQ />}
+      {entry.data.quizPage === 'sm' && <QuizSM />}
+      {
+        !entry.data.quizPage && (
+          <div class="post-content markdown-body">
+            <Content />
+          </div>
+        )
+      }
+
+      <!-- Colophon line (exact geedea.pro style) -->
+      <p class="article-colophon font-mono-venin">
+        Published with Astro; Drafted on {draftedDate}
+        {updatedDate && updatedDate !== draftedDate ? `; Updated on ${updatedDate}` : ''}
+      </p>
+
+      <hr />
+
+      <!-- Interaction bar (reaction pill) -->
+      <section id="interaction" aria-label="文章互动">
+        <button
+          type="button"
+          class="updoot-btn font-mono-venin"
+          data-updoot-btn={postId}
+          data-base-count="1"
+          aria-pressed="false"
+          aria-label="喜欢这篇文章"
+        >
+          <span class="updoot-heart" aria-hidden="true">♡</span>
+          <span data-updoot-count>1</span>
+        </button>
+      </section>
+
+      <!-- Dismissible interaction note card (exact geedea.pro #interaction-note) -->
+      <aside id="interaction-note" data-interaction-note>
+        <button type="button" class="note-close-btn" data-close-note aria-label="关闭提示">×</button>
+        <p class="interaction-note-text">
+          <span>评论已被</span>
+          <svg
+            class="inline-tiger-outline"
+            viewBox="0 0 28 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            role="img"
+            aria-label="小老虎"
+          >
+            <!-- Rounded tiger ears -->
+            <path d="M5.5 8.5 C3.8 6.5 4.4 3.5 6.8 3.2 C8.5 3 9.7 4.1 10.2 5.4"></path>
+            <path d="M22.5 8.5 C24.2 6.5 23.6 3.5 21.2 3.2 C19.5 3 18.3 4.1 17.8 5.4"></path>
+            <!-- Round tiger face outline -->
+            <path d="M14 5 C8.2 5 4 8.5 4 13.5 C4 18.4 8.2 21 14 21 C19.8 21 24 18.4 24 13.5 C24 8.5 19.8 5 14 5 Z"
+            ></path>
+            <!-- Forehead 王 stripes -->
+            <path d="M14 5.6 V11"></path>
+            <path d="M11.6 7.8 H16.4"></path>
+            <path d="M12.2 10.1 H15.8"></path>
+            <!-- Eyes -->
+            <circle cx="9.8" cy="13.2" r="0.9" fill="currentColor" stroke="none"></circle>
+            <circle cx="18.2" cy="13.2" r="0.9" fill="currentColor" stroke="none"></circle>
+            <!-- Cheek stripes -->
+            <path d="M4.5 13.4 H6.7"></path>
+            <path d="M5 15.8 H7.2"></path>
+            <path d="M23.5 13.4 H21.3"></path>
+            <path d="M23 15.8 H20.8"></path>
+            <!-- Nose & mouth -->
+            <path d="M13 15.5 H15 L14 16.6 Z" fill="currentColor" stroke="none"></path>
+            <path d="M11.5 17.6 C12.4 18.4 13.4 18.2 14 17.2 C14.6 18.2 15.6 18.4 16.5 17.6"></path>
+          </svg>
+          <span>吃掉。</span>
+        </p>
+      </aside>
+
+      <!-- Editorial article footer navigation matching Venin surface tokens -->
+      <nav class="article-bottom-nav" aria-label="文章切换">
+        {
+          (prev || next) && (
+            <div class="article-siblings">
+              {prev && (
+                <a
+                  href={getPostPath(prev)}
+                  class="sibling-link sibling-link--prev"
+                  title={`${t('prev_post')}：${prev.data.title}`}
+                >
+                  <span class="sibling-eyebrow font-mono-venin">
+                    <span class="nav-arrow-left" aria-hidden="true">
+                      ←
+                    </span>
+                    <span>{t('prev_post')}</span>
+                  </span>
+                  <span class="sibling-title">{prev.data.title}</span>
+                </a>
+              )}
+              {next && (
+                <a
+                  href={getPostPath(next)}
+                  class="sibling-link sibling-link--next"
+                  title={`${t('next_post')}：${next.data.title}`}
+                >
+                  <span class="sibling-eyebrow font-mono-venin">
+                    <span>{t('next_post')}</span>
+                    <span class="nav-arrow-right" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
+                  <span class="sibling-title">{next.data.title}</span>
+                </a>
+              )}
+            </div>
+          )
+        }
+
+        <div class="article-return-links">
+          <a href="/" class="article-nav-btn">
+            <span class="nav-arrow-left" aria-hidden="true">←</span>
+            <span>返回首页</span>
+          </a>
+          <a href="/archive/" class="article-nav-btn">
+            <span>全部归档</span>
+            <span class="nav-arrow-right" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </nav>
+
+      <Comments post={entry} />
+    </LayoutPost>
+  </div>
+</LayoutDefault>
+
+<style>
+  .article-stage {
+    position: relative;
+  }
+
+  .article-colophon {
+    margin: 2.75rem 0 0;
+    font-size: 0.84rem;
+    color: var(--secondary-text-color);
+  }
+
+  #interaction {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .updoot-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.72rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--border-color);
+    background-color: var(--block-background-color);
+    color: var(--text-color);
+    font-size: 0.86rem;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .updoot-btn:hover {
+    border-color: var(--text-color);
+  }
+
+  .updoot-btn.is-active {
+    background-color: var(--text-color);
+    color: var(--background-color);
+    border-color: var(--text-color);
+  }
+
+  #interaction-note {
+    position: relative;
+    padding: 1rem 2.2rem 1rem 1.15rem;
+    border-radius: 0.5rem;
+    background-color: color-mix(in oklch, var(--block-background-color) 65%, transparent);
+    color: var(--secondary-text-color);
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  #interaction-note[hidden] {
+    display: none;
+  }
+
+  #interaction-note p {
+    margin: 0;
+  }
+
+  .interaction-note-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .inline-tiger-outline {
+    width: 1.45em;
+    height: 1.25em;
+    display: inline-block;
+    vertical-align: -0.22em;
+    color: var(--text-color);
+    flex-shrink: 0;
+  }
+
+  #interaction-note a {
+    color: var(--text-color);
+    text-decoration: underline;
+    text-decoration-style: wavy;
+    text-underline-offset: 0.22rem;
+    text-decoration-color: var(--border-color);
+  }
+
+  .note-close-btn {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.55rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--secondary-text-color);
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+
+  .note-close-btn:hover {
+    color: var(--text-color);
+  }
+
+  .article-bottom-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--border-color);
+  }
+
+  .article-siblings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .sibling-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.35rem;
+    border: 1px solid transparent;
+    background-color: color-mix(in oklch, var(--block-background-color) 55%, transparent);
+    color: var(--text-color);
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .sibling-link:hover {
+    background-color: var(--block-background-color);
+    border-color: var(--border-color);
+    text-decoration: none;
+  }
+
+  .sibling-link--prev {
+    grid-column: 1;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .sibling-link--next {
+    grid-column: 2;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .sibling-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--secondary-text-color);
+  }
+
+  .sibling-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: var(--serif-font-family);
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text-color);
+  }
+
+  .article-return-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .article-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 0.35rem;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--secondary-text-color);
+    font-family: var(--serif-font-family);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .article-nav-btn:hover {
+    color: var(--text-color);
+    background-color: var(--block-background-color);
+    border-color: var(--border-color);
+    text-decoration: none;
+  }
+
+  .nav-arrow-left,
+  .nav-arrow-right {
+    font-family: var(--mono-font-family);
+    font-size: 0.85em;
+    flex-shrink: 0;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sibling-link:hover .nav-arrow-left,
+  .article-nav-btn:hover .nav-arrow-left {
+    transform: translateX(-2px);
+  }
+
+  .sibling-link:hover .nav-arrow-right,
+  .article-nav-btn:hover .nav-arrow-right {
+    transform: translateX(2px);
+  }
+
+  @media (max-width: 640px) {
+    .article-siblings {
+      grid-template-columns: 1fr;
+    }
+
+    .sibling-link--prev,
+    .sibling-link--next {
+      grid-column: 1;
+      align-items: flex-start;
+      text-align: left;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sibling-link,
+    .article-nav-btn {
+      border: 1px solid LinkText;
+    }
+  }
+</style>

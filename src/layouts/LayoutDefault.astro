@@ -1,0 +1,78 @@
+---
+import { themeConfig } from '~/.config'
+import Analytics from '~/components/Analytics.astro'
+import BackToTop from '~/components/BackToTop.astro'
+import CodeCopy from '~/components/CodeCopy.astro'
+import LaTeX from '~/components/LaTeX.astro'
+import SiteFooter from '~/components/SiteFooter.astro'
+import SiteHeader from '~/components/SiteHeader.astro'
+import SiteSeo from '~/components/SiteSeo.astro'
+import ThemeScript from '~/components/ThemeScript.astro'
+import '~/styles/global.css'
+
+interface Props {
+  pageTitle?: string
+  hideHeader?: boolean
+  hideFooter?: boolean
+}
+
+const { pageTitle, hideHeader = false, hideFooter = false } = Astro.props
+const lang = themeConfig.appearance.locale ?? 'zh-cn'
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <ThemeScript />
+    <slot name="seo"><SiteSeo /></slot>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Serif:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap"
+    />
+    <LaTeX />
+    <Analytics />
+  </head>
+
+  <body>
+    <a href="#main-content" class="skip-link visually-hidden">跳至正文</a>
+
+    <!-- Exact geedea.pro Xerox photocopier ink-bleed SVG filter (#x) -->
+    <svg class="visually-hidden" aria-hidden="true" width="0" height="0" focusable="false">
+      <filter id="x" height="500%">
+        <feTurbulence baseFrequency="0.01 0.02" numOctaves="2" result="t0"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="t0" scale="4" result="d0"></feDisplacementMap>
+        <feComposite in="SourceGraphic" in2="d0" operator="atop" result="0"></feComposite>
+        <feTurbulence baseFrequency="1" numOctaves="2" result="t1"></feTurbulence>
+        <feDisplacementMap in="0" in2="t1" scale="1" result="d1"></feDisplacementMap>
+        <feComposite in="0" in2="d1" operator="atop" result="1"></feComposite>
+        <feOffset dx="-3" dy="-3" in="1"></feOffset>
+      </filter>
+    </svg>
+
+    <!-- Top & bottom soft viewport gradient fade scrims -->
+    <div class="viewport-scrim-top" aria-hidden="true"></div>
+    <div class="viewport-scrim-bottom" aria-hidden="true"></div>
+
+    <BackToTop />
+
+    <div class="venin-main">
+      {!hideHeader && <SiteHeader pageTitle={pageTitle} />}
+
+      <main id="main-content" tabindex="-1">
+        <slot />
+      </main>
+
+      {!hideFooter && <SiteFooter />}
+    </div>
+
+    <CodeCopy />
+
+    <script>
+      import { initVenin } from '~/scripts/veninClient'
+
+      initVenin()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+---
+import LayoutDefault from '~/layouts/LayoutDefault.astro'
+---
+
+<LayoutDefault pageTitle="归档">
+  <Fragment slot="seo">
+    <meta http-equiv="refresh" content="0;url=/archive/" />
+    <link rel="canonical" href="/archive/" />
+    <title>正在前往归档...</title>
+  </Fragment>
+
+  <div class="venin-measure redirect-box">
+    <p class="font-mono-venin text-secondary">正在前往统一归档页...</p>
+    <a href="/archive/" class="small-button">
+      <span>立即前往归档</span>
+      <span class="btn-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <script is:inline>
+    window.location.replace('/archive/')
+  </script>
+</LayoutDefault>
+
+<style>
+  .redirect-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding-block: 2rem;
+  }
+</style>

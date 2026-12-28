@@ -1,0 +1,97 @@
+---
+import { themeConfig } from '~/.config'
+import LayoutDefault from '~/layouts/LayoutDefault.astro'
+import { formatDate, getCategories, getPathFromCategory, getPostPath, getPostTransitionName } from '~/utils'
+
+export async function getStaticPaths() {
+  const categoryMap = await getCategories()
+  return Array.from(categoryMap).map(([key, value]) => {
+    const path = getPathFromCategory(key, themeConfig.site.categoryMap)
+    return {
+      params: { category: path },
+      props: { posts: value, name: key },
+    }
+  })
+}
+
+const { posts, name } = Astro.props
+---
+
+<LayoutDefault pageTitle={`《${name}》`}>
+  <div class="venin-measure category-detail">
+    <p class="category-summary font-mono-venin">共收录 {posts.length} 篇文章</p>
+
+    <ol class="category-post-list">
+      {
+        posts.map((post) => (
+          <li class="category-post-item">
+            <div class="category-post-row">
+              <a
+                href={getPostPath(post)}
+                class="category-post-title xerox"
+                style={`view-transition-name: ${getPostTransitionName(post)}; view-transition-class: post-heading;`}
+              >
+                {post.data.title}
+              </a>
+              <time class="category-post-date font-mono-venin" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <hr />
+
+    <div class="category-back">
+      <a href="/categories/" class="small-button">← 返回泳道</a>
+    </div>
+  </div>
+</LayoutDefault>
+
+<style>
+  .category-summary {
+    margin: 0 0 1.5rem;
+    font-size: 0.9rem;
+    color: var(--secondary-text-color);
+  }
+
+  .category-post-list {
+    margin: 0;
+    padding-inline-start: 1.5rem;
+    color: var(--secondary-text-color);
+  }
+
+  .category-post-item {
+    margin-block: 0.75rem;
+    padding-left: 0.25rem;
+  }
+
+  .category-post-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  @media (min-width: 640px) {
+    .category-post-row {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+  }
+
+  .category-post-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  .category-post-date {
+    font-size: 0.84rem;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+  }
+</style>

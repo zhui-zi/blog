@@ -1,0 +1,221 @@
+---
+import { themeConfig } from '~/.config'
+import LayoutDefault from '~/layouts/LayoutDefault.astro'
+import { getCategories, getPathFromCategory } from '~/utils'
+
+const categoryMap = await getCategories()
+
+const categoryDescriptions: Record<string, string> = {
+  小说: '日本近代文学与幻想小说个人译作。',
+  翻译: '中日双语对照与青空文库短篇翻译。',
+  中岛敦: '《李陵》《狼疾记》《山月记》系谱。',
+  技术: '服务器折腾、容器部署与网络实践。',
+  AI: '本地推理引擎与模型部署记录。',
+  游戏: 'Minecraft 与联机服务笔记。',
+  梶井基次郎: '病态感官与静物诗意短篇。',
+  'llama.cpp': '纯 CPU 环境量化与推理优化。',
+  本地部署: '自托管与私有基础设施实践。',
+}
+
+const list = Array.from(categoryMap)
+  .map(([name, posts]) => ({
+    name,
+    href: `/categories/${getPathFromCategory(name, themeConfig.site.categoryMap)}`,
+    count: posts.length,
+    description: categoryDescriptions[name] ?? `收录「${posts[0]?.data.title ?? name}」等文章。`,
+  }))
+  .sort((a, b) => b.count - a.count)
+
+const activeSwimlanes = list.slice(0, 7)
+---
+
+<LayoutDefault pageTitle="泳道">
+  <div class="venin-measure categories-page">
+    <div class="markdown-body">
+      <p>
+        在软件工程师常用的统一建模语言（UML）中，有「泳道」这个概念。在有多个实体、对象和流程的活动图中，划分泳道能帮读者快速识别某个模块在业务逻辑中的具体职责。
+      </p>
+      <p>比起松散的碎片记录，这里按主题与作者将文字归类整理。</p>
+    </div>
+
+    <h2 class="section-heading">文章系列</h2>
+    <p class="series-note">* 点击任意竖排卡片即可进入对应专题文章列表。</p>
+
+    <!-- Exact geedea.pro /categories/ outbox horizontal vertical-writing strip -->
+    <div class="outbox swimlane-outbox">
+      <section class="swimlane-scroller" aria-label="竖排文章系列">
+        <div class="swimlane-track">
+          {
+            activeSwimlanes.map((item, idx) => (
+              <>
+                {idx > 0 && <span class="swimlane-divider" aria-hidden="true" />}
+                <a href={item.href} class="swimlane-card noline">
+                  <h3 class="swimlane-title xerox">《{item.name}》</h3>
+                  <p class="swimlane-desc">{item.description}</p>
+                </a>
+              </>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="swimlane-action">
+      <a class="small-button" href="/archive/">
+        <span>全部归档</span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <hr />
+
+    <!-- All categories with dashed leader lines (exact geedea.pro 尘封的系列 layout) -->
+    <h2 class="section-heading">全部索引</h2>
+    <ul class="category-leader-list">
+      {
+        list.map((item) => (
+          <li class="leader-row">
+            <a href={item.href} class="leader-title xerox">
+              《{item.name}》
+            </a>
+            <span class="leader-line" aria-hidden="true" />
+            <span class="leader-count font-mono-venin">{item.count} 篇文章</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</LayoutDefault>
+
+<style>
+  .section-heading {
+    margin: 2rem 0 0.4rem;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .series-note {
+    margin: 0 0 1.25rem;
+    font-size: 0.85rem;
+    color: var(--secondary-text-color);
+  }
+
+  .swimlane-outbox {
+    margin-block: 1.5rem;
+  }
+
+  .swimlane-scroller {
+    width: 100%;
+    overflow-x: auto;
+    padding: 0.75rem 0 1rem;
+  }
+
+  .swimlane-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  .swimlane-divider {
+    display: none;
+  }
+
+  .swimlane-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    color: var(--text-color);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .swimlane-card:hover {
+    transform: translateY(-0.4rem);
+    opacity: 1;
+  }
+
+  .swimlane-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .swimlane-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--secondary-text-color);
+    line-height: 1.65;
+  }
+
+  @media (min-width: 768px) {
+    .swimlane-track {
+      flex-wrap: nowrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 1.4rem;
+      min-width: max-content;
+      padding-inline: 1rem;
+      height: 16.5rem;
+    }
+
+    .swimlane-divider {
+      display: block;
+      width: 0;
+      border-left: 1px dashed var(--border-color);
+      align-self: stretch;
+    }
+
+    .swimlane-card {
+      writing-mode: vertical-lr;
+      gap: 0.65rem;
+      padding-block: 0.25rem;
+    }
+
+    .swimlane-title {
+      letter-spacing: 0.08em;
+    }
+
+    .swimlane-desc {
+      margin-top: 0.75rem;
+      max-height: 14.5rem;
+    }
+  }
+
+  .swimlane-action {
+    margin-top: 0.75rem;
+  }
+
+  /* Dashed leader list */
+  .category-leader-list {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .leader-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .leader-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .leader-line {
+    flex: 1;
+    border-top: 1px dashed var(--border-color);
+    min-width: 1.5rem;
+  }
+
+  .leader-count {
+    font-size: 0.85rem;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+  }
+</style>

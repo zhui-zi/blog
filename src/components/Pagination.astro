@@ -1,0 +1,109 @@
+---
+const { translate: t } = Astro.locals
+
+interface Props {
+  showLeft?: boolean
+  leftTitle?: string
+  leftUrl?: string
+
+  showRight?: boolean
+  rightTitle?: string
+  rightUrl?: string
+
+  showPageCount?: boolean
+  currentPage?: number
+  totalPage?: number
+}
+
+const {
+  showLeft = true,
+  showRight = true,
+  leftTitle,
+  rightTitle,
+  leftUrl,
+  rightUrl,
+  showPageCount = true,
+  currentPage,
+  totalPage,
+} = Astro.props
+---
+
+{
+  (showLeft || showRight || showPageCount) && (
+    <nav class="venin-pagination" aria-label="分页导航">
+      <div class="pagination-side">
+        {showLeft && leftUrl && (
+          <a class="small-button pagination-link" title={leftTitle} href={leftUrl}>
+            <span aria-hidden="true">←</span>
+            <span class="pagination-label">{leftTitle}</span>
+          </a>
+        )}
+      </div>
+
+      {showPageCount && currentPage && totalPage && (
+        <div class="pagination-count font-mono-venin">
+          {t('page_number', currentPage)} / {t('page_count', totalPage)}
+        </div>
+      )}
+
+      <div class="pagination-side pagination-side-right">
+        {showRight && rightUrl && (
+          <a class="small-button pagination-link" title={rightTitle} href={rightUrl}>
+            <span class="pagination-label">{rightTitle}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </nav>
+  )
+}
+
+<style>
+  .venin-pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .pagination-side {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .pagination-side-right {
+    justify-content: flex-end;
+  }
+
+  .pagination-link {
+    max-width: 100%;
+    font-size: 0.86rem;
+  }
+
+  .pagination-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pagination-count {
+    font-size: 0.8rem;
+    color: var(--secondary-text-color);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .venin-pagination {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+
+    .pagination-side,
+    .pagination-side-right {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

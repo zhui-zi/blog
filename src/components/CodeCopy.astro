@@ -1,0 +1,111 @@
+<script>
+  import '@github/clipboard-copy-element'
+
+  function setupCodeCopy() {
+    document.querySelectorAll<HTMLElement>('.markdown-body pre').forEach((codeBlock) => {
+      if (codeBlock.parentElement?.classList.contains('code-container')) {
+        return
+      }
+
+      const code = codeBlock.querySelector('code')
+      if (!code) {
+        return
+      }
+
+      const wrapper = document.createElement('div')
+      const copyButton = document.createElement('clipboard-copy')
+      wrapper.className = 'code-container'
+      copyButton.value = code.textContent ?? ''
+      copyButton.className = 'clipboard-copy'
+      copyButton.title = '复制代码'
+      copyButton.setAttribute('aria-label', '复制代码')
+      copyButton.setAttribute('aria-live', 'polite')
+      copyButton.innerHTML = `<span class="i-mdi-content-copy copy-icon" aria-hidden="true"></span>`
+
+      codeBlock.parentNode?.insertBefore(wrapper, codeBlock)
+      wrapper.append(codeBlock, copyButton)
+    })
+  }
+
+  function handleCodeCopy(event: Event) {
+    const copyButton = event.target as HTMLElement
+    if (!copyButton.matches('clipboard-copy.clipboard-copy')) {
+      return
+    }
+
+    const icon = copyButton.querySelector<HTMLElement>('.copy-icon')
+    icon?.classList.replace('i-mdi-content-copy', 'i-mdi-check')
+    copyButton.classList.add('is-copied')
+    copyButton.title = '已复制'
+    copyButton.setAttribute('aria-label', '代码已复制')
+
+    window.setTimeout(() => {
+      icon?.classList.replace('i-mdi-check', 'i-mdi-content-copy')
+      copyButton.classList.remove('is-copied')
+      copyButton.title = '复制代码'
+      copyButton.setAttribute('aria-label', '复制代码')
+    }, 1500)
+  }
+
+  if (!document.documentElement.dataset.codeCopyListener) {
+    document.documentElement.dataset.codeCopyListener = 'true'
+    document.addEventListener('clipboard-copy', handleCodeCopy)
+  }
+
+  setupCodeCopy()
+</script>
+
+<style is:global>
+  .code-container {
+    position: relative;
+  }
+
+  .clipboard-copy {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.45rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 0.25rem;
+    color: var(--secondary-text-color);
+    background-color: var(--block-background-color);
+    opacity: 0.55;
+    cursor: pointer;
+    transition:
+      opacity 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .code-container:hover .clipboard-copy,
+  .clipboard-copy:hover,
+  .clipboard-copy:focus-visible {
+    opacity: 1;
+    color: var(--text-color);
+    border-color: var(--text-color);
+  }
+
+  .clipboard-copy.is-copied {
+    opacity: 1;
+    color: var(--background-color);
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+  }
+
+  .copy-icon {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  @media (max-width: 640px) {
+    .clipboard-copy {
+      opacity: 0.85;
+    }
+  }
+</style>
